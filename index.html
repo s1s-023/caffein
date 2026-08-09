@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dopamine</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <div class="phone-screen">
+        <div class="status-bar">
+            <div class="time">11:00</div>
+            <div class="status-icons">
+                <span class="cell">◔◔◔</span>
+                <span class="wifi">◉◉</span>
+                <span class="battery">▣</span>
+            </div>
+        </div>
+
+        <div class="title-wrap">
+            <h1>Sileo</h1>
+            <div id="ios-version" class="meta">Detecting iOS version...</div>
+            <div class="credit">Package Manager</div>
+        </div>
+
+        <div class="app-card">
+            <div class="app-header">
+                <div class="app-icon">S</div>
+                <div class="app-meta">
+                    <strong>Sileo</strong>
+                    <span>org.coolstar.sileo</span>
+                </div>
+            </div>
+
+            <div class="install-box">
+                <div class="install-label">Jailbreak</div>
+                <button id="install-btn" class="install-btn" type="button">Install</button>
+            </div>
+
+            <div id="progress-wrap" class="progress-wrap hidden">
+                <div class="progress-bar">
+                    <div id="progress-fill" class="progress-fill"></div>
+                </div>
+                <div id="install-status" class="install-status">Preparing...</div>
+            </div>
+
+            <div class="package-info">
+                <div class="info-row">
+                    <span>Version</span>
+                    <strong>2.1.13</strong>
+                </div>
+                <div class="info-row">
+                    <span>Size</span>
+                    <strong>22.4 MB</strong>
+                </div>
+                <div class="info-row">
+                    <span>Source</span>
+                    <strong>BigBoss</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="menu-card">
+            <div class="menu-item">
+                <div class="left-group">
+                    <span class="menu-icon gear">⚙</span>
+                    <span>Settings</span>
+                </div>
+                <span class="chevron">›</span>
+            </div>
+
+            <div class="menu-item">
+                <div class="left-group">
+                    <span class="menu-icon loop">⟳</span>
+                    <span>Refresh Packages</span>
+                </div>
+            </div>
+
+            <div class="menu-item">
+                <div class="left-group">
+                    <span class="menu-icon recycle">◌</span>
+                    <span>Sources</span>
+                </div>
+            </div>
+
+            <div class="menu-item last-row">
+                <div class="left-group">
+                    <span class="menu-icon info">i</span>
+                    <span>About</span>
+                </div>
+                <span class="chevron">›</span>
+            </div>
+        </div>
+
+        <div id="status-pill" class="unsupported">
+            <span class="unsupported-icon">◫</span>
+            Ready to Jailbreak
+        </div>
+    </div>
+
+    <script>
+        const supportedVersions = Array.from({ length: 27 - 15 + 1 }, (_, index) => 15 + index);
+        const versionNode = document.getElementById('ios-version');
+        const installButton = document.getElementById('install-btn');
+        const progressWrap = document.getElementById('progress-wrap');
+        const progressFill = document.getElementById('progress-fill');
+        const installStatus = document.getElementById('install-status');
+        const statusPill = document.getElementById('status-pill');
+
+        function getSupportedRangeText() {
+            const start = supportedVersions[0];
+            const end = supportedVersions[supportedVersions.length - 1];
+            return `${start}.0 - ${end}.0`;
+        }
+
+        function detectIOSVersion() {
+            const userAgent = navigator.userAgent || '';
+            const match = userAgent.match(/iPhone OS (\d+_\d+)/i) || userAgent.match(/CPU OS (\d+_\d+)/i);
+
+            if (!match) {
+                return getSupportedRangeText();
+            }
+
+            const detectedMajor = parseInt(match[1].split('_')[0], 10);
+
+            if (detectedMajor >= supportedVersions[0] && detectedMajor <= supportedVersions[supportedVersions.length - 1]) {
+                return `${detectedMajor}.0`;
+            }
+
+            return getSupportedRangeText();
+        }
+
+        versionNode.textContent = `iOS ${detectIOSVersion()} (arm64e)`;
+
+        let installing = false;
+        let progress = 0;
+
+        installButton.addEventListener('click', () => {
+            if (installing) return;
+
+            installing = true;
+            installButton.textContent = 'Installing';
+            installButton.disabled = true;
+            progressWrap.classList.remove('hidden');
+            installStatus.textContent = 'Preparing...';
+            statusPill.textContent = 'Jailbreaking...';
+
+            const steps = [
+                { value: 20, text: 'Downloading Sileo...' },
+                { value: 45, text: 'Verifying signature...' },
+                { value: 72, text: 'Installing package...' },
+                { value: 100, text: 'Sileo installed successfully' }
+            ];
+
+            let index = 0;
+
+            const interval = setInterval(() => {
+                if (index >= steps.length) {
+                    clearInterval(interval);
+                    installButton.textContent = 'Installed';
+                    installButton.disabled = true;
+                    installStatus.textContent = 'Sileo installed successfully';
+                    statusPill.textContent = 'Sileo Ready';
+                    return;
+                }
+
+                const step = steps[index];
+                progress = step.value;
+                progressFill.style.width = `${progress}%`;
+                installStatus.textContent = step.text;
+                index += 1;
+            }, 700);
+        });
+    </script>
+</body>
+</html>
